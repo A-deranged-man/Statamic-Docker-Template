@@ -1,0 +1,45 @@
+services:
+  site:
+    image: nginx
+    container_name: dbs-site
+    depends_on:
+      - php
+    ports:
+      - 8080:80
+    networks:
+      - default
+      - proxynet
+    volumes:
+      - ./site:/var/www/html
+      - ./config/conf.d:/etc/nginx/conf.d/:ro
+    restart: unless-stopped
+
+  php:
+    build:
+      context: .
+      args:
+        INSTALL_XDEBUG: ${INSTALL_XDEBUG:-false}
+    container_name: dbs-php
+    extra_hosts:
+      - "host.docker.internal:${DOCKER_HOST_IP:-host-gateway}"
+    volumes:
+      - ./config/php/custom.ini:/usr/local/etc/php/conf.d/custom.ini:ro
+      - ./site:/var/www/html
+    restart: unless-stopped
+
+  node:
+    image: node:22-alpine
+    container_name: dbs-node
+    working_dir: /app
+    volumes:
+      - ./site:/app
+    networks:
+      - default
+      - proxynet
+    command: ["tail", "-f", "/dev/null"]
+    restart: unless-stopped
+
+networks:
+    proxynet:
+      name: proxynet
+      external: true
