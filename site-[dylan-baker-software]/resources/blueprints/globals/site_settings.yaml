@@ -1,0 +1,15 @@
+title: 'Site Settings'
+tabs:
+  main:
+    display: Main
+    sections:
+      -
+        fields:
+          -
+            handle: contact_email
+            field:
+              type: text
+              display: 'Contact Email'
+              instructions: 'Used in the navigation CTA button.'
+              validate:
+                - required
